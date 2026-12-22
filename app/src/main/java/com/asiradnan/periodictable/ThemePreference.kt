@@ -13,9 +13,13 @@ object ThemePreference {
         sharedPreferences.edit { putBoolean(KEY_DARK_MODE, isDarkMode) }
     }
 
-    fun getDarkMode(context: Context): Boolean {
+    fun getDarkMode(context: Context): Boolean? {
         val sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        return sharedPreferences.getBoolean(KEY_DARK_MODE, false)
+        return if (sharedPreferences.contains(KEY_DARK_MODE)) {
+            sharedPreferences.getBoolean(KEY_DARK_MODE, false)
+        } else {
+            null
+        }
     }
 
     fun saveLanguage(context: Context, isEnglish: Boolean) {

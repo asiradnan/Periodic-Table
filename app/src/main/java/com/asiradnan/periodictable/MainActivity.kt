@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -21,9 +22,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var isDarkTheme by remember {
+            var darkThemeOverride by remember {
                 mutableStateOf(ThemePreference.getDarkMode(this))
             }
+            val isDarkTheme = darkThemeOverride ?: isSystemInDarkTheme()
             var isEnglish by remember {
                 mutableStateOf(ThemePreference.getLanguage(this))
             }
@@ -37,7 +39,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding),
                         isDarkTheme = isDarkTheme,
                         onThemeChanged = { newTheme ->
-                            isDarkTheme = newTheme
+                            darkThemeOverride = newTheme
                             ThemePreference.saveDarkMode(this@MainActivity, newTheme)
                         },
                         isEnglish = isEnglish,

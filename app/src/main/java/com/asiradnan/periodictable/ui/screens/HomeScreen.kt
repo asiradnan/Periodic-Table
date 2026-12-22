@@ -1,57 +1,72 @@
 package com.asiradnan.periodictable.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asiradnan.periodictable.R
 import com.asiradnan.periodictable.data.Element
-import com.asiradnan.periodictable.data.elements
+import com.asiradnan.periodictable.data.FilterType
+import com.asiradnan.periodictable.data.elementFilterOptions
+import com.asiradnan.periodictable.data.filterElements
+import com.asiradnan.periodictable.ui.theme.categoryPalette
 import com.asiradnan.periodictable.utils.NumberTranslator
 import com.asiradnan.periodictable.utils.banglaNames
 import com.asiradnan.periodictable.utils.toBanglaKind
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     isDarkTheme: Boolean,
@@ -59,167 +74,239 @@ fun HomeScreen(
     isEnglish: Boolean,
     onLanguageChanged: (Boolean) -> Unit,
     onElementClick: (Int) -> Unit,
+    selectedAtomicNumber: Int? = null,
 ) {
-    var searchQuery by remember { mutableStateOf(TextFieldValue("")) }
+    val searchState = rememberTextFieldState()
+    var selectedFilterId by rememberSaveable { mutableStateOf("all") }
+    val colorScheme = MaterialTheme.colorScheme
+    val focusManager = LocalFocusManager.current
+    val searchQuery = searchState.text.toString()
 
-    val filteredElements = remember(searchQuery.text) {
-        if (isEnglish) {
-            elements.filter {
-                it.name.contains(searchQuery.text, ignoreCase = true) ||
-                        it.symbol.contains(searchQuery.text, ignoreCase = true)
-            }
-        } else {
-            elements.filterIndexed { index, element ->
-                index < banglaNames.size && banglaNames[index].contains(
-                    searchQuery.text,
-                    ignoreCase = true
-                )
-                        || element.symbol.contains(searchQuery.text, ignoreCase = true)
-            }
-        }
+    LaunchedEffect(Unit) {
+        focusManager.clearFocus()
     }
-    val textColor = if (isDarkTheme) Color.White else Color.Black
+
+    val filteredElements = remember(searchQuery, isEnglish, selectedFilterId) {
+        filterElements(
+            query = searchQuery,
+            isEnglish = isEnglish,
+            selectedFilterId = selectedFilterId
+        )
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, bottom = 16.dp, end = 8.dp),
+                .padding(bottom = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Theme Toggle
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable { onThemeChanged(!isDarkTheme) }
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onThemeChanged(!isDarkTheme) }
+                    .padding(horizontal = 8.dp)
             ) {
                 Icon(
                     imageVector = if (isDarkTheme) ImageVector.vectorResource(id = R.drawable.light_mode_24dp_5f6368_fill0_wght400_grad0_opsz24) else ImageVector.vectorResource(
                         id = R.drawable.dark_mode_24dp_5f6368_fill0_wght400_grad0_opsz24
                     ),
-                    contentDescription = "Theme Toggle",
-                    tint = textColor
+                    contentDescription = if (isEnglish) "Toggle theme" else "থিম পরিবর্তন করুন",
+                    tint = colorScheme.onBackground
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (isDarkTheme) "Light" else "Dark",
-                    color = textColor
+                    text = when {
+                        isDarkTheme && isEnglish -> "Light"
+                        isDarkTheme && !isEnglish -> "লাইট"
+                        !isDarkTheme && isEnglish -> "Dark"
+                        else -> "ডার্ক"
+                    },
+                    color = colorScheme.onBackground
                 )
             }
 
             // Language Toggle
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.clickable { onLanguageChanged(!isEnglish) }
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onLanguageChanged(!isEnglish) }
+                    .padding(horizontal = 8.dp)
             ) {
                 Icon(
                     imageVector = ImageVector.vectorResource(id = R.drawable.language_24dp_5f6368_fill0_wght400_grad0_opsz24),
-                    contentDescription = "Language Toggle",
-                    tint = textColor
+                    contentDescription = if (isEnglish) "Toggle language" else "ভাষা পরিবর্তন করুন",
+                    tint = colorScheme.onBackground
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = if (isEnglish) "বাংলা" else "English",
-                    color = textColor
+                    color = colorScheme.onBackground
                 )
             }
         }
-        // Search Bar
+
+        // Search Bar (state-based BasicTextField; supports name, symbol, and atomic number)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(40.dp)  // Adjust height to make it smaller
+                .heightIn(min = 48.dp)
                 .shadow(
                     elevation = 2.dp,
-                    shape = RoundedCornerShape(20.dp)
+                    shape = RoundedCornerShape(24.dp)
                 )
                 .background(
-                    color = if (isDarkTheme) Color.DarkGray else Color.White,
-                    shape = RoundedCornerShape(20.dp)
+                    color = colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(24.dp)
                 ),
             contentAlignment = Alignment.CenterStart
         ) {
             BasicTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
+                state = searchState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(
-                        horizontal = 16.dp,
-                        vertical = 8.dp
-                    ),  // Adjust padding for better alignment
-                singleLine = true,
-                decorationBox = { innerTextField ->
+                    .padding(start = 16.dp, end = 4.dp),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                onKeyboardAction = { focusManager.clearFocus() },
+                decorator = { innerTextField ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = "Search Icon",
-                            tint = Color.Gray,
-                            modifier = Modifier.size(18.dp)  // Adjust icon size
+                            contentDescription = if (isEnglish) "Search" else "অনুসন্ধান",
+                            tint = colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Box(
                             modifier = Modifier.weight(1f),
                             contentAlignment = Alignment.CenterStart
                         ) {
-                            if (searchQuery.text.isEmpty()) {
+                            if (searchQuery.isEmpty()) {
                                 Text(
-                                    text = if (isEnglish) "Search..." else "অনুসন্ধান করুন...",
-                                    color = Color.Gray,
-                                    fontSize = 14.sp  // Adjust font size
+                                    text = if (isEnglish) "Search name, symbol, or number..." else "নাম, প্রতীক বা সংখ্যা খুঁজুন...",
+                                    color = colorScheme.onSurfaceVariant,
+                                    fontSize = 14.sp
                                 )
                             }
-                            innerTextField()  // Render the actual text field
+                            innerTextField()
                         }
-                        if (searchQuery.text.isNotEmpty()) {
+                        if (searchQuery.isNotEmpty()) {
                             IconButton(
-                                onClick = { searchQuery = TextFieldValue("") },
-                                modifier = Modifier.size(18.dp)  // Adjust icon size
+                                onClick = { searchState.clearText() },
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = "Clear Icon",
-                                    tint = Color.Gray
+                                    contentDescription = if (isEnglish) "Clear search" else "অনুসন্ধান মুছুন",
+                                    tint = colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
                     }
                 },
-                cursorBrush =
-                    if (isDarkTheme) Brush.verticalGradient(listOf(Color.White, Color.White))
-                    else Brush.verticalGradient(listOf(Color.Black, Color.Black)),
+                cursorBrush = SolidColor(colorScheme.onBackground),
                 textStyle = LocalTextStyle.current.copy(
-                    color = textColor,
+                    color = colorScheme.onSurface,
                     fontSize = 14.sp
                 )
             )
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-        // Elements List
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        // Category & State Filter Chips
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = 2.dp)
         ) {
-            items(filteredElements, key = { it.atomicNumber }) { element ->
-                ElementCard(
-                    element = element,
-                    isDarkTheme = isDarkTheme,
-                    isEnglish = isEnglish,
-//                    onClick = { selectedElement ->
-//                        navController.navigate("elementDetail/${selectedElement.atomicNumber}")
-//                    }
-                    onClick = onElementClick
+            items(elementFilterOptions, key = { it.id }) { option ->
+                val isSelected = selectedFilterId == option.id
+                val chipPalette = if (option.type == FilterType.KIND) {
+                    categoryPalette(option.value, isDarkTheme)
+                } else {
+                    null
+                }
+
+                FilterChip(
+                    selected = isSelected,
+                    onClick = {
+                        selectedFilterId = if (isSelected && option.id != "all") "all" else option.id
+                    },
+                    label = {
+                        Text(
+                            text = option.label(isEnglish),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    },
+                    colors = if (chipPalette != null) {
+                        FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = chipPalette.container,
+                            selectedLabelColor = chipPalette.accent,
+                        )
+                    } else {
+                        FilterChipDefaults.filterChipColors()
+                    },
+                    border = if (isSelected && chipPalette != null) {
+                        BorderStroke(1.dp, chipPalette.border)
+                    } else {
+                        FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected)
+                    }
                 )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Elements List or Empty State
+        if (filteredElements.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (isEnglish) "No elements found" else "কোনো মৌল পাওয়া যায়নি",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(filteredElements, key = { it.atomicNumber }) { element ->
+                    ElementCard(
+                        element = element,
+                        isDarkTheme = isDarkTheme,
+                        isEnglish = isEnglish,
+                        isSelected = selectedAtomicNumber == element.atomicNumber,
+                        onClick = { atomicNumber ->
+                            focusManager.clearFocus()
+                            onElementClick(atomicNumber)
+                        }
+                    )
+                }
             }
         }
     }
@@ -230,31 +317,42 @@ fun ElementCard(
     element: Element,
     isDarkTheme: Boolean,
     isEnglish: Boolean,
+    isSelected: Boolean = false,
     onClick: (Int) -> Unit
 ) {
-    val textColor = if (isDarkTheme) Color.White else Color.Black
+    val colorScheme = MaterialTheme.colorScheme
+    val palette = categoryPalette(element.kind, isDarkTheme)
+    val cardContainer = if (isSelected) {
+        palette.container
+    } else {
+        colorScheme.background
+    }
 
     Card(
         onClick = { onClick(element.atomicNumber) },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.background),
+        colors = CardDefaults.cardColors(containerColor = cardContainer),
+        shape = RoundedCornerShape(16.dp),
+        border = if (isSelected) BorderStroke(1.dp, palette.border) else null,
         modifier = Modifier
             .fillMaxWidth()
             .height(80.dp)
-
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 10.dp, end = 10.dp),
+                .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .size(64.dp)
-                    .shadow(elevation = 2.dp, shape = RoundedCornerShape(12.dp))
                     .background(
-                        color = if (isDarkTheme) Color.DarkGray.copy(alpha = 0.4f) else Color.White,
-                        shape = RoundedCornerShape(12.dp)
+                        color = palette.container,
+                        shape = RoundedCornerShape(14.dp)
+                    )
+                    .border(
+                        border = BorderStroke(1.dp, palette.border),
+                        shape = RoundedCornerShape(14.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
@@ -266,36 +364,32 @@ fun ElementCard(
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(4.dp),
-                    color = textColor
+                        .padding(start = 6.dp, top = 4.dp),
+                    color = palette.accent.copy(alpha = 0.85f)
                 )
                 Text(
                     text = element.symbol,
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = textColor
+                    color = palette.accent
                 )
             }
 
-            Spacer(modifier = Modifier.width(32.dp))
+            Spacer(modifier = Modifier.width(24.dp))
 
             Column {
                 Text(
                     text = if (isEnglish) element.name else banglaNames[element.atomicNumber - 1],
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
-                    color = textColor
+                    color = colorScheme.onBackground
                 )
                 Text(
                     text = if (isEnglish) element.kind else toBanglaKind(element.kind),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isDarkTheme) Color.LightGray else Color.Gray
+                    color = colorScheme.onSurfaceVariant
                 )
             }
         }
     }
 }
-
-
-
-

@@ -1,40 +1,38 @@
-# <img src="app/src/main/ic_launcher-playstore.png" alt="Periodic Table Icon" height="32" align="center"> Periodic Table
+# <img src="app/src/main/ic_launcher-playstore.png" alt="Periodic Table Icon" height="36" align="center"> Periodic Table
 
-<p align="center">
-  <img src="screenshots/edited_ss.png" alt="Periodic Table Android App screenshot" width="250"/>
-</p>
+Offline Android periodic table reference app built with Kotlin and Jetpack Compose. Provides full element data with instant search and full English and Bangla localization.
 
-
-## <img src="https://cdn.simpleicons.org/googleplay/414141" alt="Play Store Icon" height="24" align="center"> Live Link
-
-Check out Periodic Table in action: [Live on Play Store](https://play.google.com/store/apps/details?id=com.asiradnan.periodictable)
-
-## Overview
-
-An Android app built with Kotlin and Jetpack Compose that provides a visual periodic table for chemistry reference, with detailed information about each chemical element.
-
+Available on [Google Play](https://play.google.com/store/apps/details?id=com.asiradnan.periodictable).
 
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/ss_from_ss_1.png" alt="Main View" width="250"/><img src="screenshots/ss_from_ss_2.png" alt="Element Details" width="250"/><img src="screenshots/fold_7_dark_english.png" alt="Dark Mode" width="250"/>
+  <img src="screenshots/ss_from_ss_1.png" alt="Element List (Light)" width="210" />
+  <img src="screenshots/ss_from_ss_2.png" alt="Element Details" width="210" />
+  <img src="screenshots/fold_7_dark_english.png" alt="Dark Mode (Foldable)" width="210" />
 </p>
 
-## Features
+## Key Features
 
-- **Interactive Periodic Table:** Browse and tap on elements to view detailed data.
-- **Element Details:** Displays atomic number, symbol, weight, group, period, and more.
-- **Search Functionality:** Quickly find elements by name.
-- **Language Support:** Fully available in both English and Bangla.
-- **Dark Mode:** Supports light and dark themes.
+- **Complete element catalog:** Browse all 118 chemical elements with atomic number, symbol, atomic weight, group, period, and category details.
+- **Bilingual English & Bangla:** Switch the entire interface, element names, categories, and numerals between English and Bangla in one tap.
+- **Instant search:** Filter elements by English name, Bangla name, or chemical symbol.
+- **Light & dark themes:** Persistent theme toggle with clean readability across phones, foldables, and tablets.
+- **100% offline:** Works without an internet connection or any runtime permissions.
+
+## Engineering Highlights
+
+- Bundles the complete 118-element dataset and custom English/Bangla translation maps (`Element.kt`, `Translator.kt`) locally in Kotlin so lookups and language switches happen with zero latency.
+- Requests zero permissions in `AndroidManifest.xml` and persists user theme state locally via `ThemePreference`.
+- Built with Navigation Compose (`2.10.0`) between `HomeScreen` and `ElementDetailScreen` with R8 minification and resource shrinking enabled for release builds.
 
 ## Tech Stack
 
-- **Language:** Kotlin
-- **UI Toolkit:** Jetpack Compose
-- **Min SDK:** 29 · **Target SDK:** 35
-- **Build Tool:** Gradle (Kotlin DSL)
+- **Language:** Kotlin (`2.2.10`)
+- **UI:** Jetpack Compose (`BOM 2026.08.00`), Material 3, Navigation Compose (`2.10.0`)
+- **SDK:** `minSdk 29` · `targetSdk 37`
+- **Build:** Gradle (Kotlin DSL, AGP `9.2.1`), R8
 
 ## License
 
-This project is open source under the **MIT License**.
+Licensed under the [MIT License](LICENSE).

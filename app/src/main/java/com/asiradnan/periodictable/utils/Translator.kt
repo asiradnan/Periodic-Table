@@ -47,19 +47,19 @@ fun toBanglaState(state: String): String {
 }
 
 fun toBanglaKind(kind: String): String {
-    when (kind) {
-        ("Nonmetal") -> return banglaKinds[6]
-        ("Noble Gas") -> return banglaKinds[8]
-        ("Alkali Metal") -> return banglaKinds[0]
-        ("Halogen") -> return banglaKinds[7]
-        ("Alkaline Earth Metal") -> return banglaKinds[1]
-        ("Metalloid") -> return banglaKinds[5]
-        ("Lanthanide") -> return banglaKinds[2]
-        ("Actinide") -> return banglaKinds[3]
-        ("Transition Metal") -> return banglaKinds[4]
-
+    return when (kind) {
+        "Nonmetal" -> banglaKinds[6]
+        "Noble Gas" -> banglaKinds[8]
+        "Alkali Metal" -> banglaKinds[0]
+        "Halogen" -> banglaKinds[7]
+        "Alkaline Earth Metal" -> banglaKinds[1]
+        "Metalloid" -> banglaKinds[5]
+        "Lanthanide" -> banglaKinds[2]
+        "Actinide" -> banglaKinds[3]
+        "Transition Metal" -> banglaKinds[4]
+        "Post Transition Metal" -> banglaKinds[9]
+        else -> "অজ্ঞাত"
     }
-    return "Post Transition Metal"
 }
 
 val banglaNames = listOf(
