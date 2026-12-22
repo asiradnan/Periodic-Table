@@ -40,11 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,13 +55,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asiradnan.periodictable.R
 import com.asiradnan.periodictable.data.Element
-import com.asiradnan.periodictable.data.FilterType
+import com.asiradnan.periodictable.data.ElementFilter
 import com.asiradnan.periodictable.data.elementFilterOptions
-import com.asiradnan.periodictable.data.filterElements
 import com.asiradnan.periodictable.ui.theme.categoryPalette
 import com.asiradnan.periodictable.utils.NumberTranslator
 import com.asiradnan.periodictable.utils.banglaNames
-import com.asiradnan.periodictable.utils.toBanglaKind
 
 @Composable
 fun HomeScreen(
@@ -73,25 +67,29 @@ fun HomeScreen(
     onThemeChanged: (Boolean) -> Unit,
     isEnglish: Boolean,
     onLanguageChanged: (Boolean) -> Unit,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
+    selectedFilter: ElementFilter,
+    onFilterSelected: (ElementFilter) -> Unit,
+    filteredElements: List<Element>,
     onElementClick: (Int) -> Unit,
     selectedAtomicNumber: Int? = null,
 ) {
-    val searchState = rememberTextFieldState()
-    var selectedFilterId by rememberSaveable { mutableStateOf("all") }
+    val searchState = rememberTextFieldState(initialText = searchQuery)
     val colorScheme = MaterialTheme.colorScheme
     val focusManager = LocalFocusManager.current
-    val searchQuery = searchState.text.toString()
 
     LaunchedEffect(Unit) {
         focusManager.clearFocus()
     }
 
-    val filteredElements = remember(searchQuery, isEnglish, selectedFilterId) {
-        filterElements(
-            query = searchQuery,
-            isEnglish = isEnglish,
-            selectedFilterId = selectedFilterId
-        )
+    LaunchedEffect(searchState) {
+        snapshotFlow { searchState.text.toString() }
+            .collect { text ->
+                if (text != searchQuery) {
+                    onSearchQueryChange(text)
+                }
+            }
     }
 
     Column(
@@ -157,7 +155,7 @@ fun HomeScreen(
             }
         }
 
-        // Search Bar (state-based BasicTextField; supports name, symbol, and atomic number)
+        // Search Bar
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -198,7 +196,7 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f),
                             contentAlignment = Alignment.CenterStart
                         ) {
-                            if (searchQuery.isEmpty()) {
+                            if (searchState.text.isEmpty()) {
                                 Text(
                                     text = if (isEnglish) "Search name, symbol, or number..." else "নাম, প্রতীক বা সংখ্যা খুঁজুন...",
                                     color = colorScheme.onSurfaceVariant,
@@ -207,7 +205,7 @@ fun HomeScreen(
                             }
                             innerTextField()
                         }
-                        if (searchQuery.isNotEmpty()) {
+                        if (searchState.text.isNotEmpty()) {
                             IconButton(
                                 onClick = { searchState.clearText() },
                                 modifier = Modifier.size(48.dp)
@@ -239,18 +237,16 @@ fun HomeScreen(
             contentPadding = PaddingValues(vertical = 2.dp)
         ) {
             items(elementFilterOptions, key = { it.id }) { option ->
-                val isSelected = selectedFilterId == option.id
-                val chipPalette = if (option.type == FilterType.KIND) {
-                    categoryPalette(option.value, isDarkTheme)
+                val isSelected = selectedFilter == option
+                val chipPalette = if (option is ElementFilter.ByKind) {
+                    categoryPalette(option.kind, isDarkTheme)
                 } else {
                     null
                 }
 
                 FilterChip(
                     selected = isSelected,
-                    onClick = {
-                        selectedFilterId = if (isSelected && option.id != "all") "all" else option.id
-                    },
+                    onClick = { onFilterSelected(option) },
                     label = {
                         Text(
                             text = option.label(isEnglish),
@@ -385,7 +381,7 @@ fun ElementCard(
                     color = colorScheme.onBackground
                 )
                 Text(
-                    text = if (isEnglish) element.kind else toBanglaKind(element.kind),
+                    text = element.kind.label(isEnglish),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurfaceVariant
                 )

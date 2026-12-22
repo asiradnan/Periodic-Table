@@ -1,5 +1,8 @@
 package com.asiradnan.periodictable.utils
 
+import com.asiradnan.periodictable.data.ElementKind
+import com.asiradnan.periodictable.data.ElementState
+
 object NumberTranslator {
     private val englishToBanglaMap = mapOf(
         '0' to '০',
@@ -37,30 +40,9 @@ fun toBanglaLabel(label: String): String {
     return label
 }
 
-fun toBanglaState(state: String): String {
-    when (state) {
-        ("Gas") -> return "বায়বীয়"
-        ("Solid") -> return "কঠিন"
-        ("Liquid") -> return "তরল"
-    }
-    return "অজ্ঞাত"
-}
+fun toBanglaState(state: ElementState): String = state.banglaLabel
 
-fun toBanglaKind(kind: String): String {
-    return when (kind) {
-        "Nonmetal" -> banglaKinds[6]
-        "Noble Gas" -> banglaKinds[8]
-        "Alkali Metal" -> banglaKinds[0]
-        "Halogen" -> banglaKinds[7]
-        "Alkaline Earth Metal" -> banglaKinds[1]
-        "Metalloid" -> banglaKinds[5]
-        "Lanthanide" -> banglaKinds[2]
-        "Actinide" -> banglaKinds[3]
-        "Transition Metal" -> banglaKinds[4]
-        "Post Transition Metal" -> banglaKinds[9]
-        else -> "অজ্ঞাত"
-    }
-}
+fun toBanglaKind(kind: ElementKind): String = kind.banglaLabel
 
 val banglaNames = listOf(
     "হাইড্রোজেন",
@@ -181,16 +163,4 @@ val banglaNames = listOf(
     "লিভারমোরিয়াম",
     "টেনেসাইন",
     "অগানেসন",
-)
-val banglaKinds = listOf(
-    "ক্ষার ধাতু",
-    "মৃৎক্ষার ধাতু",
-    "ল্যান্থানাইড",
-    "অ্যাক্টিনাইড",
-    "অবস্থান্তর ধাতু",
-    "ধাতুকল্প",
-    "অন্যান্য অধাতু",
-    "হ্যালোজেন",
-    "নিষ্ক্রিয় গ্যাস",
-    "অন্যান্য ধাতু"
 )

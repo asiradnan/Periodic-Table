@@ -1,5 +1,7 @@
 package com.asiradnan.periodictable.utils
 
+import com.asiradnan.periodictable.data.ElementKind
+import com.asiradnan.periodictable.data.ElementState
 import com.asiradnan.periodictable.data.elements
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -17,24 +19,21 @@ class TranslatorTest {
 
     @Test
     fun allElementKindsTranslateToBangla() {
-        val kinds = elements.map { it.kind }.toSet()
-        kinds.forEach { kind ->
+        ElementKind.entries.forEach { kind ->
             val translated = toBanglaKind(kind)
-            assertNotEquals("Kind '$kind' was not translated", kind, translated)
-            assertNotEquals("Kind '$kind' fell back to unknown", "অজ্ঞাত", translated)
+            assertNotEquals("Kind '$kind' was not translated", kind.englishLabel, translated)
+            assertTrue(translated.isNotBlank())
         }
-        assertEquals("অন্যান্য ধাতু", toBanglaKind("Post Transition Metal"))
+        assertEquals("অন্যান্য ধাতু", toBanglaKind(ElementKind.POST_TRANSITION_METAL))
     }
 
     @Test
     fun allElementStatesTranslateToBangla() {
-        val states = elements.map { it.state }.toSet()
-        states.forEach { state ->
+        ElementState.entries.forEach { state ->
             val translated = toBanglaState(state)
-            assertNotEquals("State '$state' was not translated", state, translated)
-            assertNotEquals("State '$state' fell back to unknown", "অজ্ঞাত", translated)
+            assertNotEquals("State '$state' was not translated", state.englishLabel, translated)
+            assertTrue(translated.isNotBlank())
         }
-        assertEquals("অজ্ঞাত", toBanglaState("Plasma"))
     }
 
     @Test

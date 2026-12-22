@@ -7,34 +7,41 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.asiradnan.periodictable.data.ElementFilter
 import com.asiradnan.periodictable.data.elements
+import com.asiradnan.periodictable.ui.PeriodicTableUiState
 import com.asiradnan.periodictable.ui.screens.ElementDetailScreen
 import com.asiradnan.periodictable.ui.screens.HomeScreen
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object HomeRoute
+
+@Serializable
+data class ElementDetailRoute(val atomicNumber: Int)
 
 @Composable
 fun PeriodicTableApp(
     modifier: Modifier = Modifier,
+    uiState: PeriodicTableUiState,
     isDarkTheme: Boolean,
     onThemeChanged: (Boolean) -> Unit,
-    isEnglish: Boolean,
-    onLanguageChanged: (Boolean) -> Unit
+    onLanguageChanged: (Boolean) -> Unit,
+    onSearchQueryChange: (String) -> Unit,
+    onFilterSelected: (ElementFilter) -> Unit,
+    onElementSelected: (Int) -> Unit,
 ) {
     val isExpandedWidth = LocalConfiguration.current.screenWidthDp.dp >= 600.dp
-    var selectedAtomicNumber by rememberSaveable { mutableIntStateOf(1) }
 
     if (isExpandedWidth) {
-        val selectedElement = elements.find { it.atomicNumber == selectedAtomicNumber }
-            ?: elements.first()
+        val selectedElement = uiState.selectedElement
 
         Row(modifier = modifier.fillMaxSize()) {
             Box(
@@ -45,12 +52,15 @@ fun PeriodicTableApp(
                 HomeScreen(
                     isDarkTheme = isDarkTheme,
                     onThemeChanged = onThemeChanged,
-                    isEnglish = isEnglish,
+                    isEnglish = uiState.isEnglish,
                     onLanguageChanged = onLanguageChanged,
+                    searchQuery = uiState.searchQuery,
+                    onSearchQueryChange = onSearchQueryChange,
+                    selectedFilter = uiState.selectedFilter,
+                    onFilterSelected = onFilterSelected,
+                    filteredElements = uiState.filteredElements,
                     selectedAtomicNumber = selectedElement.atomicNumber,
-                    onElementClick = { atomicNumber ->
-                        selectedAtomicNumber = atomicNumber
-                    }
+                    onElementClick = onElementSelected
                 )
             }
             VerticalDivider(
@@ -65,7 +75,7 @@ fun PeriodicTableApp(
                 ElementDetailScreen(
                     element = selectedElement,
                     isDarkTheme = isDarkTheme,
-                    isEnglish = isEnglish,
+                    isEnglish = uiState.isEnglish,
                     onBackClick = {},
                     showBackButton = false
                 )
@@ -76,32 +86,36 @@ fun PeriodicTableApp(
 
         NavHost(
             navController = navController,
-            startDestination = "homeScreen",
+            startDestination = HomeRoute,
             modifier = modifier
         ) {
-            composable("homeScreen") {
+            composable<HomeRoute> {
                 HomeScreen(
                     isDarkTheme = isDarkTheme,
                     onThemeChanged = onThemeChanged,
-                    isEnglish = isEnglish,
+                    isEnglish = uiState.isEnglish,
                     onLanguageChanged = onLanguageChanged,
+                    searchQuery = uiState.searchQuery,
+                    onSearchQueryChange = onSearchQueryChange,
+                    selectedFilter = uiState.selectedFilter,
+                    onFilterSelected = onFilterSelected,
+                    filteredElements = uiState.filteredElements,
                     onElementClick = { atomicNumber ->
-                        selectedAtomicNumber = atomicNumber
-                        navController.navigate("elementDetail/$atomicNumber") {
+                        onElementSelected(atomicNumber)
+                        navController.navigate(ElementDetailRoute(atomicNumber)) {
                             launchSingleTop = true
                         }
                     },
                 )
             }
-            composable("elementDetail/{atomicNumber}") { backStackEntry ->
-                val atomicNumber =
-                    backStackEntry.arguments?.getString("atomicNumber")?.toIntOrNull()
-                val element = elements.find { it.atomicNumber == atomicNumber }
+            composable<ElementDetailRoute> { backStackEntry ->
+                val route = backStackEntry.toRoute<ElementDetailRoute>()
+                val element = elements.find { it.atomicNumber == route.atomicNumber }
                 if (element != null) {
                     ElementDetailScreen(
                         element = element,
                         isDarkTheme = isDarkTheme,
-                        isEnglish = isEnglish,
+                        isEnglish = uiState.isEnglish,
                         onBackClick = { navController.navigateUp() },
                         showBackButton = true
                     )

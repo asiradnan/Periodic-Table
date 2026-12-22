@@ -1,6 +1,7 @@
 package com.asiradnan.periodictable.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.asiradnan.periodictable.data.ElementKind
 
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
@@ -16,19 +17,18 @@ data class CategoryPalette(
     val accent: Color,
 )
 
-fun categoryPalette(kind: String, isDarkTheme: Boolean): CategoryPalette {
+fun categoryPalette(kind: ElementKind, isDarkTheme: Boolean): CategoryPalette {
     val baseAccent = when (kind) {
-        "Alkali Metal" -> if (isDarkTheme) Color(0xFFFF8A80) else Color(0xFFC62828)
-        "Alkaline Earth Metal" -> if (isDarkTheme) Color(0xFFFFB74D) else Color(0xFFEF6C00)
-        "Transition Metal" -> if (isDarkTheme) Color(0xFF64B5F6) else Color(0xFF1565C0)
-        "Post Transition Metal" -> if (isDarkTheme) Color(0xFF4DD0E1) else Color(0xFF00838F)
-        "Metalloid" -> if (isDarkTheme) Color(0xFF81C784) else Color(0xFF2E7D32)
-        "Nonmetal" -> if (isDarkTheme) Color(0xFF4DB6AC) else Color(0xFF00695C)
-        "Halogen" -> if (isDarkTheme) Color(0xFFFFD54F) else Color(0xFFF9A825)
-        "Noble Gas" -> if (isDarkTheme) Color(0xFFBA68C8) else Color(0xFF6A1B9A)
-        "Lanthanide" -> if (isDarkTheme) Color(0xFFF06292) else Color(0xFFAD1457)
-        "Actinide" -> if (isDarkTheme) Color(0xFFA1887F) else Color(0xFF5D4037)
-        else -> if (isDarkTheme) Color(0xFF90A4AE) else Color(0xFF455A64)
+        ElementKind.ALKALI_METAL -> if (isDarkTheme) Color(0xFFFF8A80) else Color(0xFFC62828)
+        ElementKind.ALKALINE_EARTH_METAL -> if (isDarkTheme) Color(0xFFFFB74D) else Color(0xFFEF6C00)
+        ElementKind.TRANSITION_METAL -> if (isDarkTheme) Color(0xFF64B5F6) else Color(0xFF1565C0)
+        ElementKind.POST_TRANSITION_METAL -> if (isDarkTheme) Color(0xFF4DD0E1) else Color(0xFF00838F)
+        ElementKind.METALLOID -> if (isDarkTheme) Color(0xFF81C784) else Color(0xFF2E7D32)
+        ElementKind.NONMETAL -> if (isDarkTheme) Color(0xFF4DB6AC) else Color(0xFF00695C)
+        ElementKind.HALOGEN -> if (isDarkTheme) Color(0xFFFFD54F) else Color(0xFFF9A825)
+        ElementKind.NOBLE_GAS -> if (isDarkTheme) Color(0xFFBA68C8) else Color(0xFF6A1B9A)
+        ElementKind.LANTHANIDE -> if (isDarkTheme) Color(0xFFF06292) else Color(0xFFAD1457)
+        ElementKind.ACTINIDE -> if (isDarkTheme) Color(0xFFA1887F) else Color(0xFF5D4037)
     }
 
     return CategoryPalette(

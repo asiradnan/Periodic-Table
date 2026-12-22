@@ -17,24 +17,44 @@ class ElementFilterTest {
 
     @Test
     fun filterByStateReturnsOnlyMatchingElements() {
-        val liquids = filterElements(query = "", isEnglish = true, selectedFilterId = "state_liquid")
+        val liquids = filterElements(
+            query = "",
+            isEnglish = true,
+            filter = ElementFilter.ByState(ElementState.LIQUID)
+        )
         assertEquals(setOf("Br", "Hg"), liquids.map { it.symbol }.toSet())
 
-        val gases = filterElements(query = "", isEnglish = true, selectedFilterId = "state_gas")
+        val gases = filterElements(
+            query = "",
+            isEnglish = true,
+            filter = ElementFilter.ByState(ElementState.GAS)
+        )
         assertTrue(gases.isNotEmpty())
-        assertTrue(gases.all { it.state == "Gas" })
+        assertTrue(gases.all { it.state == ElementState.GAS })
     }
 
     @Test
     fun filterByKindCombinesWithSearchQuery() {
-        val nobleGases = filterElements(query = "", isEnglish = true, selectedFilterId = "kind_noble_gas")
+        val nobleGases = filterElements(
+            query = "",
+            isEnglish = true,
+            filter = ElementFilter.ByKind(ElementKind.NOBLE_GAS)
+        )
         assertTrue(nobleGases.isNotEmpty())
-        assertTrue(nobleGases.all { it.kind == "Noble Gas" })
+        assertTrue(nobleGases.all { it.kind == ElementKind.NOBLE_GAS })
 
-        val neonOnly = filterElements(query = "Neon", isEnglish = true, selectedFilterId = "kind_noble_gas")
+        val neonOnly = filterElements(
+            query = "Neon",
+            isEnglish = true,
+            filter = ElementFilter.ByKind(ElementKind.NOBLE_GAS)
+        )
         assertEquals(listOf("Ne"), neonOnly.map { it.symbol })
 
-        val noMatch = filterElements(query = "Gold", isEnglish = true, selectedFilterId = "kind_noble_gas")
+        val noMatch = filterElements(
+            query = "Gold",
+            isEnglish = true,
+            filter = ElementFilter.ByKind(ElementKind.NOBLE_GAS)
+        )
         assertTrue(noMatch.isEmpty())
     }
 }

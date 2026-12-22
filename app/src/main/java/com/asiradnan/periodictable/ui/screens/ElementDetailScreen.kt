@@ -40,9 +40,7 @@ import com.asiradnan.periodictable.ui.theme.categoryPalette
 import com.asiradnan.periodictable.utils.NumberTranslator
 import com.asiradnan.periodictable.utils.banglaNames
 import com.asiradnan.periodictable.utils.formatElectronConfiguration
-import com.asiradnan.periodictable.utils.toBanglaKind
 import com.asiradnan.periodictable.utils.toBanglaLabel
-import com.asiradnan.periodictable.utils.toBanglaState
 
 @Composable
 fun ElementDetailScreen(
@@ -156,7 +154,7 @@ fun ElementDetailScreen(
             border = BorderStroke(1.dp, palette.border)
         ) {
             Text(
-                text = if (isEnglish) element.kind else toBanglaKind(element.kind),
+                text = element.kind.label(isEnglish),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 color = palette.accent,
@@ -227,7 +225,7 @@ fun ElementDetailScreen(
             DetailRow(
                 isEnglish = isEnglish,
                 label = "State",
-                value = if (isEnglish) element.state else toBanglaState(element.state),
+                value = element.state.label(isEnglish),
                 fontSize = fontSizeSmall
             )
             SectionDivider()
@@ -249,7 +247,7 @@ fun ElementDetailScreen(
             DetailRow(
                 isEnglish = isEnglish,
                 label = "Kind",
-                value = if (isEnglish) element.kind else toBanglaKind(element.kind),
+                value = element.kind.label(isEnglish),
                 fontSize = fontSizeSmall
             )
             SectionDivider()

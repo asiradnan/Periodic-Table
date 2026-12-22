@@ -45,7 +45,7 @@ class ElementDatasetTest {
                     "Invalid group $group for ${element.name}",
                     group in 1..18
                 )
-                if (element.kind == "Lanthanide" || element.kind == "Actinide") {
+                if (element.kind == ElementKind.LANTHANIDE || element.kind == ElementKind.ACTINIDE) {
                     assertEquals(
                         "Unexpected group $group for f-block element ${element.name}",
                         3,
@@ -108,17 +108,17 @@ class ElementDatasetTest {
     fun categoriesMatchExpectedBlocks() {
         elements.forEach { element ->
             when (element.atomicNumber) {
-                in 57..71 -> assertEquals("Lanthanide", element.kind)
-                in 89..103 -> assertEquals("Actinide", element.kind)
-                81, 82, 83, 84 -> assertEquals("Post Transition Metal", element.kind)
+                in 57..71 -> assertEquals(ElementKind.LANTHANIDE, element.kind)
+                in 89..103 -> assertEquals(ElementKind.ACTINIDE, element.kind)
+                81, 82, 83, 84 -> assertEquals(ElementKind.POST_TRANSITION_METAL, element.kind)
                 else -> {
                     assertFalse(
                         "${element.name} should not be Lanthanide",
-                        element.kind == "Lanthanide"
+                        element.kind == ElementKind.LANTHANIDE
                     )
                     assertFalse(
                         "${element.name} should not be Actinide",
-                        element.kind == "Actinide"
+                        element.kind == ElementKind.ACTINIDE
                     )
                 }
             }
