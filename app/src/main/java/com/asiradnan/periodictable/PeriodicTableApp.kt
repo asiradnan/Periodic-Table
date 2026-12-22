@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.asiradnan.periodictable.data.ElementFilter
 import com.asiradnan.periodictable.data.elements
+import com.asiradnan.periodictable.i18n.AppLanguage
 import com.asiradnan.periodictable.ui.PeriodicTableUiState
 import com.asiradnan.periodictable.ui.screens.ElementDetailScreen
 import com.asiradnan.periodictable.ui.screens.HomeScreen
@@ -33,7 +34,7 @@ fun PeriodicTableApp(
     uiState: PeriodicTableUiState,
     isDarkTheme: Boolean,
     onThemeChanged: (Boolean) -> Unit,
-    onLanguageChanged: (Boolean) -> Unit,
+    onLanguageChanged: (AppLanguage) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onFilterSelected: (ElementFilter) -> Unit,
     onElementSelected: (Int) -> Unit,
@@ -52,7 +53,7 @@ fun PeriodicTableApp(
                 HomeScreen(
                     isDarkTheme = isDarkTheme,
                     onThemeChanged = onThemeChanged,
-                    isEnglish = uiState.isEnglish,
+                    language = uiState.language,
                     onLanguageChanged = onLanguageChanged,
                     searchQuery = uiState.searchQuery,
                     onSearchQueryChange = onSearchQueryChange,
@@ -75,7 +76,7 @@ fun PeriodicTableApp(
                 ElementDetailScreen(
                     element = selectedElement,
                     isDarkTheme = isDarkTheme,
-                    isEnglish = uiState.isEnglish,
+                    language = uiState.language,
                     onBackClick = {},
                     showBackButton = false
                 )
@@ -93,7 +94,7 @@ fun PeriodicTableApp(
                 HomeScreen(
                     isDarkTheme = isDarkTheme,
                     onThemeChanged = onThemeChanged,
-                    isEnglish = uiState.isEnglish,
+                    language = uiState.language,
                     onLanguageChanged = onLanguageChanged,
                     searchQuery = uiState.searchQuery,
                     onSearchQueryChange = onSearchQueryChange,
@@ -115,7 +116,7 @@ fun PeriodicTableApp(
                     ElementDetailScreen(
                         element = element,
                         isDarkTheme = isDarkTheme,
-                        isEnglish = uiState.isEnglish,
+                        language = uiState.language,
                         onBackClick = { navController.navigateUp() },
                         showBackButton = true
                     )

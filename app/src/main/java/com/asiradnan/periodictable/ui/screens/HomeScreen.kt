@@ -27,19 +27,26 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,16 +64,18 @@ import com.asiradnan.periodictable.R
 import com.asiradnan.periodictable.data.Element
 import com.asiradnan.periodictable.data.ElementFilter
 import com.asiradnan.periodictable.data.elementFilterOptions
+import com.asiradnan.periodictable.i18n.AppLanguage
+import com.asiradnan.periodictable.i18n.localizedName
+import com.asiradnan.periodictable.i18n.strings
 import com.asiradnan.periodictable.ui.theme.categoryPalette
-import com.asiradnan.periodictable.utils.NumberTranslator
-import com.asiradnan.periodictable.utils.banglaNames
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     isDarkTheme: Boolean,
     onThemeChanged: (Boolean) -> Unit,
-    isEnglish: Boolean,
-    onLanguageChanged: (Boolean) -> Unit,
+    language: AppLanguage,
+    onLanguageChanged: (AppLanguage) -> Unit,
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     selectedFilter: ElementFilter,
@@ -76,7 +85,9 @@ fun HomeScreen(
     selectedAtomicNumber: Int? = null,
 ) {
     val searchState = rememberTextFieldState(initialText = searchQuery)
+    var showLanguageSheet by rememberSaveable { mutableStateOf(false) }
     val colorScheme = MaterialTheme.colorScheme
+    val strings = language.strings()
     val focusManager = LocalFocusManager.current
 
     LaunchedEffect(Unit) {
@@ -90,6 +101,75 @@ fun HomeScreen(
                     onSearchQueryChange(text)
                 }
             }
+    }
+
+    if (showLanguageSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showLanguageSheet = false },
+            containerColor = colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp)
+            ) {
+                Text(
+                    text = strings.chooseLanguageTitle,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorScheme.onSurface,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    items(AppLanguage.entries, key = { it.code }) { option ->
+                        val isSelected = option == language
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 52.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(
+                                    if (isSelected) colorScheme.primary.copy(alpha = 0.12f)
+                                    else colorScheme.surface
+                                )
+                                .clickable {
+                                    onLanguageChanged(option)
+                                    showLanguageSheet = false
+                                }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = option.nativeName,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (isSelected) colorScheme.primary else colorScheme.onSurface
+                                )
+                                if (option.englishName != option.nativeName) {
+                                    Text(
+                                        text = option.englishName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Column(
@@ -118,38 +198,33 @@ fun HomeScreen(
                     imageVector = if (isDarkTheme) ImageVector.vectorResource(id = R.drawable.light_mode_24dp_5f6368_fill0_wght400_grad0_opsz24) else ImageVector.vectorResource(
                         id = R.drawable.dark_mode_24dp_5f6368_fill0_wght400_grad0_opsz24
                     ),
-                    contentDescription = if (isEnglish) "Toggle theme" else "থিম পরিবর্তন করুন",
+                    contentDescription = strings.toggleThemeDesc,
                     tint = colorScheme.onBackground
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = when {
-                        isDarkTheme && isEnglish -> "Light"
-                        isDarkTheme && !isEnglish -> "লাইট"
-                        !isDarkTheme && isEnglish -> "Dark"
-                        else -> "ডার্ক"
-                    },
+                    text = if (isDarkTheme) strings.light else strings.dark,
                     color = colorScheme.onBackground
                 )
             }
 
-            // Language Toggle
+            // Language Picker Trigger
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable { onLanguageChanged(!isEnglish) }
+                    .clickable { showLanguageSheet = true }
                     .padding(horizontal = 8.dp)
             ) {
                 Icon(
                     imageVector = ImageVector.vectorResource(id = R.drawable.language_24dp_5f6368_fill0_wght400_grad0_opsz24),
-                    contentDescription = if (isEnglish) "Toggle language" else "ভাষা পরিবর্তন করুন",
+                    contentDescription = strings.toggleLanguageDesc,
                     tint = colorScheme.onBackground
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = if (isEnglish) "বাংলা" else "English",
+                    text = language.nativeName,
                     color = colorScheme.onBackground
                 )
             }
@@ -187,7 +262,7 @@ fun HomeScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Search,
-                            contentDescription = if (isEnglish) "Search" else "অনুসন্ধান",
+                            contentDescription = strings.searchDesc,
                             tint = colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp)
                         )
@@ -198,7 +273,7 @@ fun HomeScreen(
                         ) {
                             if (searchState.text.isEmpty()) {
                                 Text(
-                                    text = if (isEnglish) "Search name, symbol, or number..." else "নাম, প্রতীক বা সংখ্যা খুঁজুন...",
+                                    text = strings.searchPlaceholder,
                                     color = colorScheme.onSurfaceVariant,
                                     fontSize = 14.sp
                                 )
@@ -212,7 +287,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
-                                    contentDescription = if (isEnglish) "Clear search" else "অনুসন্ধান মুছুন",
+                                    contentDescription = strings.clearSearchDesc,
                                     tint = colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -249,7 +324,7 @@ fun HomeScreen(
                     onClick = { onFilterSelected(option) },
                     label = {
                         Text(
-                            text = option.label(isEnglish),
+                            text = option.label(language),
                             style = MaterialTheme.typography.labelLarge
                         )
                     },
@@ -281,7 +356,7 @@ fun HomeScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (isEnglish) "No elements found" else "কোনো মৌল পাওয়া যায়নি",
+                    text = strings.noElementsFound,
                     style = MaterialTheme.typography.bodyLarge,
                     color = colorScheme.onSurfaceVariant
                 )
@@ -295,7 +370,7 @@ fun HomeScreen(
                     ElementCard(
                         element = element,
                         isDarkTheme = isDarkTheme,
-                        isEnglish = isEnglish,
+                        language = language,
                         isSelected = selectedAtomicNumber == element.atomicNumber,
                         onClick = { atomicNumber ->
                             focusManager.clearFocus()
@@ -312,12 +387,13 @@ fun HomeScreen(
 fun ElementCard(
     element: Element,
     isDarkTheme: Boolean,
-    isEnglish: Boolean,
+    language: AppLanguage,
     isSelected: Boolean = false,
     onClick: (Int) -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val palette = categoryPalette(element.kind, isDarkTheme)
+    val strings = language.strings()
     val cardContainer = if (isSelected) {
         palette.container
     } else {
@@ -353,10 +429,7 @@ fun ElementCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = if (isEnglish)
-                        element.atomicNumber.toString()
-                    else
-                        NumberTranslator.translateToBangla(element.atomicNumber.toString()),
+                    text = language.formatDigits(element.atomicNumber.toString()),
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -375,13 +448,13 @@ fun ElementCard(
 
             Column {
                 Text(
-                    text = if (isEnglish) element.name else banglaNames[element.atomicNumber - 1],
+                    text = element.localizedName(language),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium,
                     color = colorScheme.onBackground
                 )
                 Text(
-                    text = element.kind.label(isEnglish),
+                    text = strings.kindLabel(element.kind),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorScheme.onSurfaceVariant
                 )

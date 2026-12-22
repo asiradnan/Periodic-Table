@@ -36,23 +36,24 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asiradnan.periodictable.data.Element
+import com.asiradnan.periodictable.i18n.AppLanguage
+import com.asiradnan.periodictable.i18n.localizedName
+import com.asiradnan.periodictable.i18n.strings
 import com.asiradnan.periodictable.ui.theme.categoryPalette
-import com.asiradnan.periodictable.utils.NumberTranslator
-import com.asiradnan.periodictable.utils.banglaNames
 import com.asiradnan.periodictable.utils.formatElectronConfiguration
-import com.asiradnan.periodictable.utils.toBanglaLabel
 
 @Composable
 fun ElementDetailScreen(
     element: Element,
     isDarkTheme: Boolean,
-    isEnglish: Boolean,
+    language: AppLanguage,
     onBackClick: () -> Unit,
     showBackButton: Boolean = true
 ) {
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
     val colorScheme = MaterialTheme.colorScheme
     val palette = categoryPalette(element.kind, isDarkTheme)
+    val strings = language.strings()
     val scrollState = rememberScrollState()
 
     val isCompact = screenWidth < 600.dp
@@ -66,7 +67,6 @@ fun ElementDetailScreen(
     val formattedConfig = remember(element.electronConfiguration, superscriptSize) {
         formatElectronConfiguration(element.electronConfiguration, superscriptSize)
     }
-    val notAvailable = if (isEnglish) "N/A" else "প্রযোজ্য নয়"
 
     Column(
         modifier = Modifier
@@ -87,7 +87,7 @@ fun ElementDetailScreen(
                 IconButton(onClick = onBackClick) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = if (isEnglish) "Back" else "পেছনে যান",
+                        contentDescription = strings.backDesc,
                         tint = colorScheme.onBackground
                     )
                 }
@@ -113,10 +113,7 @@ fun ElementDetailScreen(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = if (isEnglish)
-                    element.atomicNumber.toString()
-                else
-                    NumberTranslator.translateToBangla(element.atomicNumber.toString()),
+                text = language.formatDigits(element.atomicNumber.toString()),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
@@ -138,7 +135,7 @@ fun ElementDetailScreen(
 
         // Element Name
         Text(
-            text = if (isEnglish) element.name else banglaNames[element.atomicNumber - 1],
+            text = element.localizedName(language),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
             fontSize = fontSizeMedium,
@@ -154,7 +151,7 @@ fun ElementDetailScreen(
             border = BorderStroke(1.dp, palette.border)
         ) {
             Text(
-                text = element.kind.label(isEnglish),
+                text = strings.kindLabel(element.kind),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
                 color = palette.accent,
@@ -178,7 +175,7 @@ fun ElementDetailScreen(
 
         // Card 1: Atomic Structure (Protons / Neutrons / Electrons)
         DetailSectionCard(
-            title = if (isEnglish) "Atomic Structure" else "পারমাণবিক গঠন",
+            title = strings.sectionAtomicStructure,
             isDarkTheme = isDarkTheme
         ) {
             Row(
@@ -188,21 +185,19 @@ fun ElementDetailScreen(
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 ParticleStat(
-                    label = if (isEnglish) "Protons" else toBanglaLabel("Protons"),
-                    value = element.atomicNumber.toString(),
-                    isEnglish = isEnglish,
+                    label = strings.labelProtons,
+                    value = language.formatDigits(element.atomicNumber.toString()),
                     accentColor = palette.accent
                 )
                 ParticleStat(
-                    label = if (isEnglish) "Neutrons" else toBanglaLabel("Neutrons"),
-                    value = element.neutronCount?.toString() ?: notAvailable,
-                    isEnglish = isEnglish,
+                    label = strings.labelNeutrons,
+                    value = element.neutronCount?.toString()?.let(language::formatDigits)
+                        ?: strings.notAvailable,
                     accentColor = palette.accent
                 )
                 ParticleStat(
-                    label = if (isEnglish) "Electrons" else toBanglaLabel("Electrons"),
-                    value = element.atomicNumber.toString(),
-                    isEnglish = isEnglish,
+                    label = strings.labelElectrons,
+                    value = language.formatDigits(element.atomicNumber.toString()),
                     accentColor = palette.accent
                 )
             }
@@ -212,27 +207,26 @@ fun ElementDetailScreen(
 
         // Card 2: Properties
         DetailSectionCard(
-            title = if (isEnglish) "Properties" else "বৈশিষ্ট্যসমূহ",
+            title = strings.sectionProperties,
             isDarkTheme = isDarkTheme
         ) {
             DetailRow(
-                isEnglish = isEnglish,
-                label = "Atomic Mass",
-                value = element.atomicMass?.toString() ?: notAvailable,
+                label = strings.labelAtomicMass,
+                value = element.atomicMass?.toString()?.let(language::formatDigits)
+                    ?: strings.notAvailable,
                 fontSize = fontSizeSmall
             )
             SectionDivider()
             DetailRow(
-                isEnglish = isEnglish,
-                label = "State",
-                value = element.state.label(isEnglish),
+                label = strings.labelState,
+                value = strings.stateLabel(element.state),
                 fontSize = fontSizeSmall
             )
             SectionDivider()
             DetailRow(
-                isEnglish = isEnglish,
-                label = "Electronegativity",
-                value = element.electronegativity?.toString() ?: notAvailable,
+                label = strings.labelElectronegativity,
+                value = element.electronegativity?.toString()?.let(language::formatDigits)
+                    ?: strings.notAvailable,
                 fontSize = fontSizeSmall
             )
         }
@@ -241,27 +235,26 @@ fun ElementDetailScreen(
 
         // Card 3: Position
         DetailSectionCard(
-            title = if (isEnglish) "Position" else "অবস্থান",
+            title = strings.sectionPosition,
             isDarkTheme = isDarkTheme
         ) {
             DetailRow(
-                isEnglish = isEnglish,
-                label = "Kind",
-                value = element.kind.label(isEnglish),
+                label = strings.labelKind,
+                value = strings.kindLabel(element.kind),
                 fontSize = fontSizeSmall
             )
             SectionDivider()
             DetailRow(
-                isEnglish = isEnglish,
-                label = "Group",
-                value = element.group?.toString() ?: notAvailable,
+                label = strings.labelGroup,
+                value = element.group?.toString()?.let(language::formatDigits)
+                    ?: strings.notAvailable,
                 fontSize = fontSizeSmall
             )
             SectionDivider()
             DetailRow(
-                isEnglish = isEnglish,
-                label = "Period",
-                value = element.period?.toString() ?: notAvailable,
+                label = strings.labelPeriod,
+                value = element.period?.toString()?.let(language::formatDigits)
+                    ?: strings.notAvailable,
                 fontSize = fontSizeSmall
             )
         }
@@ -277,7 +270,11 @@ private fun DetailSectionCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val cardColor = if (isDarkTheme) colorScheme.surfaceVariant.copy(alpha = 0.55f) else colorScheme.onBackground.copy(alpha = 0.04f)
+    val cardColor = if (isDarkTheme) {
+        colorScheme.surfaceVariant.copy(alpha = 0.55f)
+    } else {
+        colorScheme.onBackground.copy(alpha = 0.04f)
+    }
     val borderColor = colorScheme.onBackground.copy(alpha = if (isDarkTheme) 0.10f else 0.08f)
 
     Surface(
@@ -307,12 +304,11 @@ private fun DetailSectionCard(
 private fun ParticleStat(
     label: String,
     value: String,
-    isEnglish: Boolean,
     accentColor: androidx.compose.ui.graphics.Color
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = if (isEnglish) value else NumberTranslator.translateToBangla(value),
+            text = value,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             color = accentColor
@@ -339,7 +335,6 @@ private fun SectionDivider() {
 fun DetailRow(
     label: String,
     value: String,
-    isEnglish: Boolean = true,
     fontSize: TextUnit
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -352,13 +347,13 @@ fun DetailRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = if (isEnglish) label else toBanglaLabel(label),
+            text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = colorScheme.onSurfaceVariant,
             fontSize = fontSize
         )
         Text(
-            text = if (isEnglish) value else NumberTranslator.translateToBangla(value),
+            text = value,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = colorScheme.onBackground,

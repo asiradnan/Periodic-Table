@@ -3,8 +3,8 @@ package com.asiradnan.periodictable.ui
 import com.asiradnan.periodictable.data.ElementFilter
 import com.asiradnan.periodictable.data.ElementKind
 import com.asiradnan.periodictable.data.ElementState
+import com.asiradnan.periodictable.i18n.AppLanguage
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -28,18 +28,18 @@ class PeriodicTableViewModelTest {
 
     @Test
     fun languageSwitchRefiltersAndPersists() {
-        var persistedLanguage: Boolean? = null
+        var persistedLanguage: AppLanguage? = null
         val viewModel = PeriodicTableViewModel(
-            initialIsEnglish = true,
+            initialLanguage = AppLanguage.ENGLISH,
             onPersistLanguage = { persistedLanguage = it }
         )
 
         viewModel.onSearchQueryChange("সোনা")
         assertTrue(viewModel.uiState.value.filteredElements.isEmpty())
 
-        viewModel.onLanguageChanged(false)
-        assertFalse(viewModel.uiState.value.isEnglish)
-        assertEquals(false, persistedLanguage)
+        viewModel.onLanguageChanged(AppLanguage.BANGLA)
+        assertEquals(AppLanguage.BANGLA, viewModel.uiState.value.language)
+        assertEquals(AppLanguage.BANGLA, persistedLanguage)
         assertEquals(listOf("Au"), viewModel.uiState.value.filteredElements.map { it.symbol })
     }
 

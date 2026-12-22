@@ -5,6 +5,7 @@ import com.asiradnan.periodictable.data.Element
 import com.asiradnan.periodictable.data.ElementFilter
 import com.asiradnan.periodictable.data.elements
 import com.asiradnan.periodictable.data.filterElements
+import com.asiradnan.periodictable.i18n.AppLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +13,7 @@ import kotlinx.coroutines.flow.update
 
 data class PeriodicTableUiState(
     val darkThemeOverride: Boolean? = null,
-    val isEnglish: Boolean = true,
+    val language: AppLanguage = AppLanguage.ENGLISH,
     val searchQuery: String = "",
     val selectedFilter: ElementFilter = ElementFilter.All,
     val selectedAtomicNumber: Int = 1,
@@ -24,18 +25,18 @@ data class PeriodicTableUiState(
 
 class PeriodicTableViewModel(
     initialDarkThemeOverride: Boolean? = null,
-    initialIsEnglish: Boolean = true,
+    initialLanguage: AppLanguage = AppLanguage.ENGLISH,
     private val onPersistDarkTheme: (Boolean) -> Unit = {},
-    private val onPersistLanguage: (Boolean) -> Unit = {},
+    private val onPersistLanguage: (AppLanguage) -> Unit = {},
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         PeriodicTableUiState(
             darkThemeOverride = initialDarkThemeOverride,
-            isEnglish = initialIsEnglish,
+            language = initialLanguage,
             filteredElements = filterElements(
                 query = "",
-                isEnglish = initialIsEnglish,
+                language = initialLanguage,
                 filter = ElementFilter.All
             )
         )
@@ -48,7 +49,7 @@ class PeriodicTableViewModel(
                 searchQuery = query,
                 filteredElements = filterElements(
                     query = query,
-                    isEnglish = state.isEnglish,
+                    language = state.language,
                     filter = state.selectedFilter
                 )
             )
@@ -66,7 +67,7 @@ class PeriodicTableViewModel(
                 selectedFilter = nextFilter,
                 filteredElements = filterElements(
                     query = state.searchQuery,
-                    isEnglish = state.isEnglish,
+                    language = state.language,
                     filter = nextFilter
                 )
             )
@@ -82,14 +83,14 @@ class PeriodicTableViewModel(
         _uiState.update { it.copy(darkThemeOverride = isDarkTheme) }
     }
 
-    fun onLanguageChanged(isEnglish: Boolean) {
-        onPersistLanguage(isEnglish)
+    fun onLanguageChanged(language: AppLanguage) {
+        onPersistLanguage(language)
         _uiState.update { state ->
             state.copy(
-                isEnglish = isEnglish,
+                language = language,
                 filteredElements = filterElements(
                     query = state.searchQuery,
-                    isEnglish = isEnglish,
+                    language = language,
                     filter = state.selectedFilter
                 )
             )
