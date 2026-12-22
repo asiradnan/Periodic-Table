@@ -1,37 +1,39 @@
-# <img src="app/src/main/ic_launcher-playstore.png" alt="Periodic Table Icon" height="36" align="center"> Periodic Table
+# <img src="store/icon/play-store-512.png" alt="Periodic Table Icon" height="36" align="center"> Periodic Table
 
-Offline Android periodic table reference app built with Kotlin and Jetpack Compose. Provides full element data with instant search and full English and Bangla localization.
+Offline Android periodic table app built with Kotlin and Jetpack Compose. Covers all 118 elements with instant search, category and state filters, adaptive tablet/foldable layouts, and 10 languages including RTL and native numerals.
 
 Available on [Google Play](https://play.google.com/store/apps/details?id=com.asiradnan.periodictable).
 
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/ss_from_ss_1.png" alt="Element List (Light)" width="210" />
-  <img src="screenshots/ss_from_ss_2.png" alt="Element Details" width="210" />
-  <img src="screenshots/fold_7_dark_english.png" alt="Dark Mode (Foldable)" width="210" />
+  <img src="store/screenshots/phone/home_light.png" alt="Element List (Light)" width="195" />
+  <img src="store/screenshots/phone/detail_light.png" alt="Element Details (Light)" width="195" />
+  <img src="store/screenshots/phone/home_dark.png" alt="Element List (Dark)" width="195" />
+  <img src="store/screenshots/phone/language_picker_dark.png" alt="10-Language Picker (Dark)" width="195" />
 </p>
 
 ## Key Features
 
-- **Complete element catalog:** Browse all 118 chemical elements with atomic number, symbol, atomic weight, group, period, and category details.
-- **Bilingual English & Bangla:** Switch the entire interface, element names, categories, and numerals between English and Bangla in one tap.
-- **Instant search:** Filter elements by English name, Bangla name, or chemical symbol.
-- **Light & dark themes:** Persistent theme toggle with clean readability across phones, foldables, and tablets.
-- **100% offline:** Works without an internet connection or any runtime permissions.
+- **118-element catalog:** Category color-coded tiles, superscript electron configurations (`1s² 2s² 2p⁶`), atomic mass, protons, rounded neutrons, electrons, state, group, period, and electronegativity.
+- **10 languages with RTL & native numerals:** Supports English, Bangla, Hindi, Arabic (RTL), Urdu (RTL), Spanish, French, German, Japanese, and Chinese Simplified via a Material 3 bottom sheet, with localized digits across 5 numeral systems.
+- **Search & filter chips:** Filter by physical state or element category and search by localized name, English name, chemical symbol, or atomic number (in Western or localized digits).
+- **Light, dark & adaptive layouts:** Follows system dark mode on first launch with saved Light/Dark overrides, predictive back, and a two-pane List-Detail layout on screens `>= 600dp`.
+- **Offline & zero permissions:** Requests no manifest permissions and runs completely locally without a backend.
 
 ## Engineering Highlights
 
-- Bundles the complete 118-element dataset and custom English/Bangla translation maps (`Element.kt`, `Translator.kt`) locally in Kotlin so lookups and language switches happen with zero latency.
-- Requests zero permissions in `AndroidManifest.xml` and persists user theme state locally via `ThemePreference`.
-- Built with Navigation Compose (`2.10.0`) between `HomeScreen` and `ElementDetailScreen` with R8 minification and resource shrinking enabled for release builds.
+- Uses `PeriodicTableViewModel` with `StateFlow<PeriodicTableUiState>`, `ElementKind`/`ElementState` enums, a sealed `ElementFilter` model, and type-safe Navigation Compose (`@Serializable` routes).
+- Bundles all 118 elements and 10-language translation tables locally (`Element.kt`, `ElementNames.kt`, `AppStrings.kt`) with dynamic `LocalLayoutDirection` RTL mirroring and backward-compatible `SharedPreferences` language migration.
+- Formats electron configurations with `AnnotatedString` superscript spans (`ElectronConfigFormatter`) and ships a 2.6 MB R8-minified release APK backed by 24 JUnit 4 unit tests (dataset invariants, filtering, ViewModel state, and all 10 languages).
 
 ## Tech Stack
 
-- **Language:** Kotlin (`2.2.10`)
-- **UI:** Jetpack Compose (`BOM 2026.08.00`), Material 3, Navigation Compose (`2.10.0`)
+- **Language:** Kotlin (`2.5.0`)
+- **UI:** Jetpack Compose (`BOM 2026.12.00`), Material 3, Navigation Compose (`2.10.2`)
+- **Architecture:** MVVM, `StateFlow`, `kotlinx.serialization` (`1.8.1`), `SharedPreferences`
 - **SDK:** `minSdk 29` · `targetSdk 37`
-- **Build:** Gradle (Kotlin DSL, AGP `9.2.1`), R8
+- **Build & QA:** Gradle (Kotlin DSL, AGP `9.5.3`), R8, JUnit 4
 
 ## License
 
